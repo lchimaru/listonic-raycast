@@ -1,0 +1,21 @@
+# Keeps the `pl` branch (Polish UI, for local use) in sync: merges every push to main into pl.
+# A merge conflict fails this run; resolve it by hand on pl.
+name: Sync pl
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pl
+          fetch-depth: 0
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit origin/main
+          git push origin pl
