@@ -93,12 +93,12 @@ function ErrorView({ error, retry }: { error: Error; retry: () => void }) {
   return (
     <List.EmptyView
       icon={{ source: Icon.Warning, tintColor: Color.Red }}
-      title="Could not load data from Listonic"
+      title="Nie udało się pobrać danych z Listonic"
       description={error.message}
       actions={
         <ActionPanel>
-          <Action title="Retry" icon={Icon.ArrowClockwise} onAction={retry} />
-          <Action title="Open Extension Preferences" icon={Icon.Gear} onAction={openExtensionPreferences} />
+          <Action title="Spróbuj Ponownie" icon={Icon.ArrowClockwise} onAction={retry} />
+          <Action title="Otwórz Ustawienia Rozszerzenia" icon={Icon.Gear} onAction={openExtensionPreferences} />
         </ActionPanel>
       }
     />
@@ -108,7 +108,7 @@ function ErrorView({ error, retry }: { error: Error; retry: () => void }) {
 export default function Command() {
   const { data: lists, isLoading, error, revalidate } = usePromise(getLists);
   return (
-    <List isLoading={isLoading} searchBarPlaceholder="Search lists">
+    <List isLoading={isLoading} searchBarPlaceholder="Szukaj list">
       {error && !isLoading ? (
         <ErrorView error={error} retry={revalidate} />
       ) : (
@@ -121,7 +121,7 @@ export default function Command() {
             actions={
               <ActionPanel>
                 <Action.Push
-                  title="Open List"
+                  title="Otwórz Listę"
                   icon={Icon.ArrowRight}
                   target={<Items listId={l.Id} name={l.Name} />}
                   onPop={revalidate}
@@ -140,7 +140,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
   const { data: categories = [] } = usePromise(getCategories);
   const [search, setSearch] = useState("");
 
-  // Undo/redo stacks for this list view, newest last. Toast "Undo" undoes that entry;
+  // Undo/redo stacks for this list view, newest last. Toast "Cofnij" undoes that entry;
   // ⌘Z / ⌘Y in the panel undo the newest change / redo the last undone one. A new change clears redo.
   // An entry leaves its stack at once (so repeated presses walk back in order) and returns if the request fails.
   const [history, setHistory] = useState<Entry[]>([]);
@@ -150,10 +150,10 @@ function Items({ listId, name }: { listId: string; name: string }) {
     try {
       await serial(entry.undo);
       setFuture((f) => [...f, entry]);
-      showToast({ title: `Undone: ${entry.title}` });
+      showToast({ title: `Cofnięto: ${entry.title}` });
     } catch (e) {
       setHistory((h) => [...h, entry]);
-      showFailureToast(e, { title: "Could not undo" });
+      showFailureToast(e, { title: "Nie udało się cofnąć" });
     }
     revalidate();
   };
@@ -162,10 +162,10 @@ function Items({ listId, name }: { listId: string; name: string }) {
     try {
       await serial(entry.redo);
       setHistory((h) => [...h, entry]);
-      showToast({ title: `Redone: ${entry.title}` });
+      showToast({ title: `Ponowiono: ${entry.title}` });
     } catch (e) {
       setFuture((f) => [...f, entry]);
-      showFailureToast(e, { title: "Could not redo" });
+      showFailureToast(e, { title: "Nie udało się ponowić" });
     }
     revalidate();
   };
@@ -175,7 +175,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
     setFuture([]);
     showToast({
       title,
-      primaryAction: { title: "Undo", shortcut: shortcut("z"), onAction: (t) => (t.hide(), undo(entry)) },
+      primaryAction: { title: "Cofnij", shortcut: shortcut("z"), onAction: (t) => (t.hide(), undo(entry)) },
     });
   };
   const last = history.at(-1);
@@ -184,7 +184,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
     <>
       {last && (
         <Action
-          title={`Undo: ${last.title}`}
+          title={`Cofnij: ${last.title}`}
           icon={Icon.ArrowCounterClockwise}
           shortcut={shortcut("z")}
           onAction={() => undo(last)}
@@ -192,7 +192,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
       )}
       {next && (
         <Action
-          title={`Redo: ${next.title}`}
+          title={`Ponów: ${next.title}`}
           icon={Icon.ArrowClockwise}
           shortcut={shortcut("y")}
           onAction={() => redo(next)}
@@ -215,7 +215,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
       );
       return true;
     } catch (e) {
-      showFailureToast(e, { title: "Could not save" });
+      showFailureToast(e, { title: "Nie udało się zapisać" });
       return false;
     }
   };
@@ -225,15 +225,15 @@ function Items({ listId, name }: { listId: string; name: string }) {
         serial(() => deleteItem(listId, item.Id)),
         { optimisticUpdate: (data) => (data ?? []).filter((i) => i.Id !== item.Id) },
       );
-      record(`Deleted: ${item.Name}`, presenceStep(listId, [item], false));
+      record(`Usunięto: ${item.Name}`, presenceStep(listId, [item], false));
     } catch (e) {
-      showFailureToast(e, { title: "Could not delete" });
+      showFailureToast(e, { title: "Nie udało się usunąć" });
     }
   };
   const setCategory = async (item: Item, c: Category) => {
     const prev = item.CategoryId;
     if (await patch(item, { CategoryId: Number(c.Id) }))
-      record(`Category: ${c.Name}`, patchStep(listId, item.Id, { CategoryId: prev }, { CategoryId: Number(c.Id) }));
+      record(`Kategoria: ${c.Name}`, patchStep(listId, item.Id, { CategoryId: prev }, { CategoryId: Number(c.Id) }));
   };
 
   const open = items?.filter((i) => !i.Checked) ?? [];
@@ -241,10 +241,10 @@ function Items({ listId, name }: { listId: string; name: string }) {
     (b.CheckedChangeDate ?? "").localeCompare(a.CheckedChangeDate ?? ""),
   );
   const removeBought = async () => {
-    if (!done.length) return showToast({ title: "No bought items" });
+    if (!done.length) return showToast({ title: "Brak kupionych" });
     const ok = await confirmAlert({
-      title: `Delete ${done.length} bought item${done.length === 1 ? "" : "s"}?`,
-      primaryAction: { title: "Delete", style: Alert.ActionStyle.Destructive },
+      title: `Usunąć kupione (${done.length})?`,
+      primaryAction: { title: "Usuń", style: Alert.ActionStyle.Destructive },
     });
     if (!ok) return;
     // ponytail: one DELETE per item; bulk DELETE /multipleitems exists but its body format is unverified
@@ -253,9 +253,9 @@ function Items({ listId, name }: { listId: string; name: string }) {
       { optimisticUpdate: (data) => (data ?? []).filter((i) => !i.Checked) },
     );
     // Undo covers every item that was deleted, even if some deletions failed.
-    if (result.ok.length) record(`Deleted bought items (${result.ok.length})`, presenceStep(listId, result.ok, false));
+    if (result.ok.length) record(`Usunięto kupione (${result.ok.length})`, presenceStep(listId, result.ok, false));
     if (result.error) {
-      showFailureToast(result.error, { title: "Could not delete some items" });
+      showFailureToast(result.error, { title: "Nie udało się usunąć części produktów" });
       revalidate();
     }
   };
@@ -279,7 +279,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
       const prev = burstStart.current[item.Id];
       delete burstStart.current[item.Id];
       if (await patch(item, { Amount }))
-        record(`Amount: ${Amount}`, patchStep(listId, item.Id, { Amount: prev }, { Amount }));
+        record(`Ilość: ${Amount}`, patchStep(listId, item.Id, { Amount: prev }, { Amount }));
       // Drop the override only if no newer press changed it while the request was in flight.
       setAmounts((a) => {
         if (a[item.Id] !== Amount) return a;
@@ -293,7 +293,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
     const Checked = item.Checked ? 0 : 1;
     if (await patch(item, { Checked }))
       record(
-        `${Checked ? "Bought" : "To buy"}: ${item.Name}`,
+        `${Checked ? "Kupione" : "Do kupienia"}: ${item.Name}`,
         patchStep(listId, item.Id, { Checked: item.Checked }, { Checked }),
       );
   };
@@ -303,17 +303,17 @@ function Items({ listId, name }: { listId: string; name: string }) {
     try {
       const created = await mutate(serial(() => addItem(listId, { Name: query })));
       setSearch("");
-      if (created?.Id) record(`Added: ${query}`, presenceStep(listId, [created], true));
-      else showToast({ title: `Added: ${query}` });
+      if (created?.Id) record(`Dodano: ${query}`, presenceStep(listId, [created], true));
+      else showToast({ title: `Dodano: ${query}` });
     } catch (e) {
-      showFailureToast(e, { title: "Could not add" });
+      showFailureToast(e, { title: "Nie udało się dodać" });
     }
   };
   const addActions = (
     <>
-      {query && <Action title={`Add "${query}"`} icon={Icon.PlusCircle} onAction={quickAdd} />}
+      {query && <Action title={`Dodaj „${query}”`} icon={Icon.PlusCircle} onAction={quickAdd} />}
       <Action.Push
-        title={query ? `Add "${query}" with Details` : "Add Item"}
+        title={query ? `Dodaj „${query}” Ze Szczegółami` : "Dodaj Produkt"}
         icon={Icon.Plus}
         shortcut={Keyboard.Shortcut.Common.New}
         target={
@@ -346,12 +346,12 @@ function Items({ listId, name }: { listId: string; name: string }) {
         actions={
           <ActionPanel>
             <Action
-              title={item.Checked ? "Mark as to Buy" : "Mark as Bought"}
+              title={item.Checked ? "Oznacz Jako Do Kupienia" : "Oznacz Jako Kupione"}
               icon={Icon.Checkmark}
               onAction={() => toggle(item)}
             />
             <Action.Push
-              title="Edit Item"
+              title="Edytuj Produkt"
               icon={Icon.Pencil}
               shortcut={Keyboard.Shortcut.Common.Edit}
               target={
@@ -359,18 +359,18 @@ function Items({ listId, name }: { listId: string; name: string }) {
               }
             />
             <Action
-              title="Increase Amount"
+              title="Zwiększ Ilość"
               icon={Icon.PlusCircle}
               shortcut={shortcut("=")}
               onAction={() => step(item, 1)}
             />
             <Action
-              title="Decrease Amount"
+              title="Zmniejsz Ilość"
               icon={Icon.MinusCircle}
               shortcut={shortcut("-")}
               onAction={() => step(item, -1)}
             />
-            <ActionPanel.Submenu title="Change Category" icon={Icon.Tag} shortcut={shortcut("t")}>
+            <ActionPanel.Submenu title="Zmień Kategorię" icon={Icon.Tag} shortcut={shortcut("t")}>
               {categories.map((c) => (
                 <Action key={c.Id} title={c.Name} icon={c.IconUrl} onAction={() => setCategory(item, c)} />
               ))}
@@ -381,14 +381,14 @@ function Items({ listId, name }: { listId: string; name: string }) {
             </ActionPanel.Section>
             <ActionPanel.Section>
               <Action
-                title="Delete Item"
+                title="Usuń Produkt"
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
                 shortcut={Keyboard.Shortcut.Common.Remove}
                 onAction={() => remove(item)}
               />
               <Action
-                title="Delete Bought Items"
+                title="Usuń Kupione"
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
                 shortcut={Keyboard.Shortcut.Common.RemoveAll}
@@ -408,7 +408,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
       filtering
       searchText={search}
       onSearchTextChange={setSearch}
-      searchBarPlaceholder="Search or add an item"
+      searchBarPlaceholder="Szukaj lub dodaj produkt"
     >
       {error && !isLoading ? (
         <ErrorView error={error} retry={revalidate} />
@@ -416,8 +416,8 @@ function Items({ listId, name }: { listId: string; name: string }) {
         <>
           <List.EmptyView
             icon={Icon.Plus}
-            title={query ? `Press Enter to add "${query}"` : "Type a name to add an item"}
-            description={query ? "⌘N: add with details" : undefined}
+            title={query ? `Enter: dodaj „${query}”` : "Wpisz nazwę, aby dodać produkt"}
+            description={query ? "⌘N: dodaj ze szczegółami" : undefined}
             actions={
               <ActionPanel>
                 {addActions}
@@ -425,8 +425,8 @@ function Items({ listId, name }: { listId: string; name: string }) {
               </ActionPanel>
             }
           />
-          <List.Section title="To Buy">{open.map(row)}</List.Section>
-          <List.Section title="Bought">{done.map(row)}</List.Section>
+          <List.Section title="Do Kupienia">{open.map(row)}</List.Section>
+          <List.Section title="Kupione">{done.map(row)}</List.Section>
         </>
       )}
     </List>
@@ -462,15 +462,15 @@ function ItemForm(props: {
       try {
         if (item) {
           await serial(() => updateItem(listId, item.Id, body));
-          record(`Saved: ${body.Name}`, patchStep(listId, item.Id, fields(item), body));
+          record(`Zapisano: ${body.Name}`, patchStep(listId, item.Id, fields(item), body));
         } else {
           const created = await serial(() => addItem(listId, body));
-          if (created?.Id) record(`Added: ${body.Name}`, presenceStep(listId, [created], true));
+          if (created?.Id) record(`Dodano: ${body.Name}`, presenceStep(listId, [created], true));
         }
         onDone();
         pop();
       } catch (e) {
-        showFailureToast(e, { title: item ? "Could not save" : "Could not add" });
+        showFailureToast(e, { title: item ? "Nie udało się zapisać" : "Nie udało się dodać" });
       } finally {
         setSaving(false);
       }
@@ -480,22 +480,22 @@ function ItemForm(props: {
   return (
     <Form
       isLoading={saving}
-      navigationTitle={item ? "Edit Item" : "Add Item"}
+      navigationTitle={item ? "Edytuj Produkt" : "Dodaj Produkt"}
       actions={
         <ActionPanel>
-          <Action.SubmitForm title={item ? "Save" : "Add"} onSubmit={handleSubmit} />
+          <Action.SubmitForm title={item ? "Zapisz" : "Dodaj"} onSubmit={handleSubmit} />
         </ActionPanel>
       }
     >
-      <Form.TextField title="Name" placeholder="Milk" autoFocus {...itemProps.Name} />
-      <Form.TextField title="Amount" placeholder="2" {...itemProps.Amount} />
-      <Form.TextField title="Unit" placeholder="pcs, kg, l…" {...itemProps.Unit} />
-      <Form.Dropdown title="Category" {...itemProps.CategoryId}>
+      <Form.TextField title="Nazwa" placeholder="Mleko" autoFocus {...itemProps.Name} />
+      <Form.TextField title="Ilość" placeholder="2" {...itemProps.Amount} />
+      <Form.TextField title="Jednostka" placeholder="szt., kg, l…" {...itemProps.Unit} />
+      <Form.Dropdown title="Kategoria" {...itemProps.CategoryId}>
         {props.categories.map((c) => (
           <Form.Dropdown.Item key={c.Id} value={c.Id} title={c.Name} icon={c.IconUrl} />
         ))}
       </Form.Dropdown>
-      <Form.TextArea title="Note" placeholder="Lactose-free" {...itemProps.Description} />
+      <Form.TextArea title="Notatka" placeholder="Bez laktozy" {...itemProps.Description} />
     </Form>
   );
 }

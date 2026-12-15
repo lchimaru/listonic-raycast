@@ -12,7 +12,7 @@
   "commands": [
     {
       "name": "lists",
-      "title": "Shopping Lists",
+      "title": "Listy Zakupów",
       "description": "Browse lists, add items, change amounts and categories",
       "mode": "view"
     }
@@ -25,24 +25,6 @@
       "type": "password",
       "required": true,
       "placeholder": "Paste refreshToken from app.listonic.com"
-    },
-    {
-      "name": "categoryLanguage",
-      "title": "Category Language",
-      "description": "Language of Listonic category names",
-      "type": "dropdown",
-      "required": false,
-      "default": "en",
-      "data": [
-        {
-          "title": "English",
-          "value": "en"
-        },
-        {
-          "title": "Polish",
-          "value": "pl"
-        }
-      ]
     }
   ],
   "dependencies": {

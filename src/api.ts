@@ -69,7 +69,7 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       Version: "web:4.0.0",
-      Culture: prefs().categoryLanguage, // language of category names
+      Culture: "pl", // pl branch: Polish UI, so Polish category names
       DeviceId: await deviceId(),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
