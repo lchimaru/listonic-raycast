@@ -133,7 +133,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
       title,
       primaryAction: {
         title: t.undo,
-        shortcut: { modifiers: ["cmd"], key: "z" },
+        shortcut: { macOS: { modifiers: ["cmd"], key: "z" }, Windows: { modifiers: ["ctrl"], key: "z" } },
         onAction: (t) => (t.hide(), undo(entry)),
       },
     });
@@ -146,7 +146,7 @@ function Items({ listId, name }: { listId: string; name: string }) {
         <Action
           title={`${t.undo}: ${last.title}`}
           icon={Icon.ArrowCounterClockwise}
-          shortcut={{ modifiers: ["cmd"], key: "z" }}
+          shortcut={{ macOS: { modifiers: ["cmd"], key: "z" }, Windows: { modifiers: ["ctrl"], key: "z" } }}
           onAction={() => undo(last)}
         />
       )}
@@ -310,13 +310,13 @@ function Items({ listId, name }: { listId: string; name: string }) {
             <Action
               title={t.increase}
               icon={Icon.PlusCircle}
-              shortcut={{ modifiers: ["cmd"], key: "=" }}
+              shortcut={{ macOS: { modifiers: ["cmd"], key: "=" }, Windows: { modifiers: ["ctrl"], key: "=" } }}
               onAction={() => step(item, 1)}
             />
             <Action
               title={t.decrease}
               icon={Icon.MinusCircle}
-              shortcut={{ modifiers: ["cmd"], key: "-" }}
+              shortcut={{ macOS: { modifiers: ["cmd"], key: "-" }, Windows: { modifiers: ["ctrl"], key: "-" } }}
               onAction={() => step(item, -1)}
             />
             <Action.Push
@@ -327,7 +327,11 @@ function Items({ listId, name }: { listId: string; name: string }) {
                 <ItemForm listId={listId} categories={categories} item={item} onDone={revalidate} record={record} />
               }
             />
-            <ActionPanel.Submenu title={t.changeCategory} icon={Icon.Tag} shortcut={{ modifiers: ["cmd"], key: "t" }}>
+            <ActionPanel.Submenu
+              title={t.changeCategory}
+              icon={Icon.Tag}
+              shortcut={{ macOS: { modifiers: ["cmd"], key: "t" }, Windows: { modifiers: ["ctrl"], key: "t" } }}
+            >
               {categories.map((c) => (
                 <Action key={c.Id} title={c.Name} icon={c.IconUrl} onAction={() => setCategory(item, c)} />
               ))}
@@ -341,14 +345,14 @@ function Items({ listId, name }: { listId: string; name: string }) {
                 title={t.deleteItem}
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
-                shortcut={{ modifiers: ["ctrl"], key: "x" }}
+                shortcut={Keyboard.Shortcut.Common.Remove}
                 onAction={() => remove(item)}
               />
               <Action
                 title={t.deleteBought}
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
-                shortcut={{ modifiers: ["ctrl", "shift"], key: "x" }}
+                shortcut={Keyboard.Shortcut.Common.RemoveAll}
                 onAction={removeBought}
               />
             </ActionPanel.Section>

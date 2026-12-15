@@ -1,10 +1,12 @@
 # Listonic for Raycast (unofficial)
 
-Raycast extension for [Listonic](https://listonic.com) shopping lists: browse lists, add items, change amounts and categories, check off bought items. UI is in English, or Polish when Polish is your first macOS language.
+Raycast extension for [Listonic](https://listonic.com) shopping lists: browse lists, add items, change amounts and categories, check off bought items. UI is in English, or Polish when Polish is your system language.
 
 > **Unofficial.** Not affiliated with or endorsed by Listonic. It uses Listonic's private web API, reverse-engineered from app.listonic.com, which can change or break at any time. Use at your own risk.
 
 ## Features
+
+Shortcuts below are for macOS; on Windows use Ctrl instead of ⌘.
 
 - Lists with item counts (to buy / all)
 - Quick add: type a name in the search bar and press Enter. Use ⌘N to add with details (amount, unit, category, note)
@@ -16,7 +18,7 @@ Raycast extension for [Listonic](https://listonic.com) shopping lists: browse li
 
 ## Install
 
-Requires [Raycast](https://raycast.com) and Node.js 22+.
+Requires [Raycast](https://raycast.com) (macOS or Windows) and Node.js 22+.
 
 ```bash
 git clone https://github.com/lchimaru/listonic-raycast.git

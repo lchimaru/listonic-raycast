@@ -1,13 +1,17 @@
 import { execFileSync } from "node:child_process";
 
-// Raycast has no locale API and Node reports en-US, so read the macOS preferred language. Default: English.
+// Raycast has no locale API. On macOS Node reports en-US, so read the preferred language from `defaults`;
+// elsewhere (Windows) use Node's locale. Default: English.
 function detect(): "pl" | "en" {
-  try {
-    const out = execFileSync("defaults", ["read", "-g", "AppleLanguages"], { encoding: "utf8" });
-    return /"?pl[-_"]/i.test(out.split("\n")[1] ?? "") ? "pl" : "en";
-  } catch {
-    return "en";
+  let locale = Intl.DateTimeFormat().resolvedOptions().locale;
+  if (process.platform === "darwin") {
+    try {
+      locale = execFileSync("defaults", ["read", "-g", "AppleLanguages"], { encoding: "utf8" }).split("\n")[1] ?? "";
+    } catch {
+      return "en";
+    }
   }
+  return /^\W*pl\b/i.test(locale) ? "pl" : "en";
 }
 export const lang = detect();
 
