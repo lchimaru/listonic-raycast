@@ -2,16 +2,18 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "listonic",
   "title": "Listonic",
-  "description": "Przeglądaj i edytuj listy zakupów Listonic",
+  "description": "Browse and edit your Listonic shopping lists",
   "icon": "icon.png",
   "author": "ichi",
-  "categories": ["Productivity"],
+  "categories": [
+    "Productivity"
+  ],
   "license": "MIT",
   "commands": [
     {
       "name": "lists",
-      "title": "Listy zakupów",
-      "description": "Przeglądaj listy, dodawaj produkty, zmieniaj ilości i kategorie",
+      "title": "Shopping Lists",
+      "description": "Browse lists, add items, change amounts and categories",
       "mode": "view"
     }
   ],
@@ -19,7 +21,7 @@
     {
       "name": "refreshToken",
       "title": "Refresh Token",
-      "description": "refreshToken z localStorage (klucz auth-persist) na app.listonic.com. Instrukcja: https://github.com/lchimaru/listonic-raycast#refresh-token",
+      "description": "refreshToken from localStorage (key auth-persist) on app.listonic.com. How to get it: https://github.com/lchimaru/listonic-raycast#refresh-token",
       "type": "password",
       "required": true
     }

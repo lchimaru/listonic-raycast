@@ -1,6 +1,6 @@
 # Listonic for Raycast (unofficial)
 
-Raycast extension for [Listonic](https://listonic.com) shopping lists: browse lists, add items, change amounts and categories, check off bought items. UI is in Polish.
+Raycast extension for [Listonic](https://listonic.com) shopping lists: browse lists, add items, change amounts and categories, check off bought items. UI is in English, or Polish when Polish is your first macOS language.
 
 > **Unofficial.** Not affiliated with or endorsed by Listonic. It uses Listonic's private web API, reverse-engineered from app.listonic.com, which can change or break at any time. Use at your own risk.
 
@@ -10,7 +10,7 @@ Raycast extension for [Listonic](https://listonic.com) shopping lists: browse li
 - Quick add: type a name in the search bar and press Enter. Use ⌘N to add with details (amount, unit, category, note)
 - Check / uncheck items; bought items are sorted newest first
 - ⌘= / ⌘- to change the amount; updates show instantly
-- Change category (⌘T) with Listonic's category icons and Polish names
+- Change category (⌘T) with Listonic's category icons
 - Delete an item (⌃X) or all bought items (⌃⇧X)
 - Undo (⌘Z) and redo (⌘Y) for every change
 

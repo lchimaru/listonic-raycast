@@ -1,5 +1,6 @@
 import { getPreferenceValues, LocalStorage } from "@raycast/api";
 import { randomUUID } from "node:crypto";
+import { lang } from "./i18n";
 
 // Unofficial API, reverse-engineered from app.listonic.com (web:4.0.0). May break without notice.
 const BASE = "https://api.listonic.com";
@@ -60,7 +61,7 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       Version: "web:4.0.0",
-      Culture: "pl", // localizes category names
+      Culture: lang, // localizes category names
       DeviceId: await deviceId(),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
