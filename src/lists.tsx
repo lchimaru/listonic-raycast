@@ -436,6 +436,20 @@ function Items({ listId, name }: { listId: string; name: string }) {
               </ActionPanel>
             }
           />
+          {/* Typed name not on the list yet: offer it first, so Enter / ⌘↵ add it even when other items match. */}
+          {query && !items?.some((i) => i.Name.trim().toLowerCase() === query.toLowerCase()) && (
+            <List.Item
+              title={`Add "${query}"`}
+              icon={Icon.PlusCircle}
+              keywords={[query]}
+              actions={
+                <ActionPanel>
+                  {addActions}
+                  {undoAction}
+                </ActionPanel>
+              }
+            />
+          )}
           <List.Section title="To Buy">{open.map(row)}</List.Section>
           <List.Section title="Bought">{done.map(row)}</List.Section>
         </>
