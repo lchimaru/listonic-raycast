@@ -1,11 +1,14 @@
-# Keeps the `pl` branch (Polish UI, for local use) in sync: merges every push to main into pl.
-# A merge conflict fails this run; resolve it by hand on pl.
+# Keeps the `pl` branch (Polish UI, for local use) in sync with main.
+# A clean merge is pushed to pl directly. On a conflict, main is pushed to the
+# `sync/main-to-pl` branch and a PR into pl is opened; resolve the conflicts in
+# that PR ("Resolve conflicts" on GitHub, or locally) and merge it.
 name: Sync pl
 on:
   push:
     branches: [main]
 permissions:
   contents: write
+  pull-requests: write
 jobs:
   merge:
     runs-on: ubuntu-latest
@@ -14,8 +17,19 @@ jobs:
         with:
           ref: pl
           fetch-depth: 0
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-edit origin/main
-          git push origin pl
+          if git merge --no-edit origin/main; then
+            git push origin pl
+            exit 0
+          fi
+          git merge --abort
+          git push --force origin origin/main:refs/heads/sync/main-to-pl
+          if [ -z "$(gh pr list --base pl --head sync/main-to-pl --state open --json number -q '.[].number')" ]; then
+            gh pr create --base pl --head sync/main-to-pl \
+              --title "Sync main into pl" \
+              --body "Automatic merge of main into pl hit conflicts. Resolve them here, keeping the Polish strings, then merge."
+          fi
