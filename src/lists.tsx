@@ -496,7 +496,7 @@ function ItemForm(props: {
   const suggested = useRef("");
   const suggest = (name: string) => {
     if (item || picked.current || !hints) return;
-    const id = hints.get(name.trim().toLowerCase());
+    const id = hints[name.trim().toLowerCase()];
     suggested.current = id ? String(id) : "";
     setValue("CategoryId", suggested.current);
   };
