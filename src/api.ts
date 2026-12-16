@@ -58,7 +58,13 @@ async function exchange(): Promise<string> {
   return access_token;
 }
 
-async function call<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
+async function call<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  retry = true,
+  culture = "pl", // pl branch: Polish UI, so Polish category names
+): Promise<T> {
   // A new token pasted in preferences means a (possibly different) account: drop the cached access token.
   const fresh = (await LocalStorage.getItem<string>("seedToken")) === prefs().refreshToken.trim();
   const cached = fresh ? await LocalStorage.getItem<string>("accessToken") : undefined;
@@ -69,7 +75,7 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       Version: "web:4.0.0",
-      Culture: "pl", // pl branch: Polish UI, so Polish category names
+      Culture: culture, // language of category names and the product catalog
       DeviceId: await deviceId(),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -77,7 +83,7 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
   if (res.status === 401 && retry) {
     await LocalStorage.removeItem("accessToken");
     await refresh();
-    return call(method, path, body, false);
+    return call(method, path, body, false, culture);
   }
   if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`);
   const text = await res.text();
@@ -101,3 +107,20 @@ export const updateItem = (listId: string, itemId: string, patch: ItemPatch) =>
   call<void>("PATCH", `/api/lists/${listId}/items/${itemId}`, patch);
 export const deleteItem = (listId: string, itemId: string) =>
   call<void>("DELETE", `/api/lists/${listId}/items/${itemId}`);
+
+// Listonic's product catalog (the web app's autocomplete): product name -> category id.
+// Both languages are merged, so a name typed in either one is recognized.
+export const getCategoryHints = async () => {
+  const hints = new Map<string, number>();
+  for (const culture of ["en", "pl"]) {
+    const { Catalog = [] } = await call<{ Catalog?: { Name: string; CategoryId: number }[] }>(
+      "GET",
+      "/api/prompter",
+      undefined,
+      true,
+      culture,
+    );
+    for (const p of Catalog) hints.set(p.Name.trim().toLowerCase(), p.CategoryId);
+  }
+  return hints;
+};
