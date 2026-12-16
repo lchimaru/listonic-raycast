@@ -299,36 +299,35 @@ function Items({ listId, name }: { listId: string; name: string }) {
   };
 
   const query = search.trim();
-  const { push } = useNavigation();
-  // Adds the typed name. With `edit`, opens the new item's form, so the category is the one Listonic picked.
-  const quickAdd = async (edit = false) => {
+  const quickAdd = async () => {
     try {
       const created = await mutate(serial(() => addItem(listId, { Name: query })));
       setSearch("");
       if (created?.Id) record(`Dodano: ${query}`, presenceStep(listId, [created], true));
       else showToast({ title: `Dodano: ${query}` });
-      if (edit && created?.Id)
-        push(<ItemForm listId={listId} categories={categories} item={created} record={record} onDone={revalidate} />);
     } catch (e) {
       showFailureToast(e, { title: "Nie udało się dodać" });
     }
   };
   const addActions = (
     <>
-      {query && <Action title={`Dodaj „${query}”`} icon={Icon.PlusCircle} onAction={() => quickAdd()} />}
-      {query && (
-        <Action
-          title={`Dodaj „${query}” Ze Szczegółami`}
-          icon={Icon.Plus}
-          shortcut={Keyboard.Shortcut.Common.New}
-          onAction={() => quickAdd(true)}
-        />
-      )}
+      {query && <Action title={`Dodaj „${query}”`} icon={Icon.PlusCircle} onAction={quickAdd} />}
       <Action.Push
-        title="Dodaj Produkt"
+        title={query ? `Dodaj „${query}” Ze Szczegółami` : "Dodaj Produkt"}
         icon={Icon.Plus}
-        shortcut={query ? undefined : Keyboard.Shortcut.Common.New}
-        target={<ItemForm listId={listId} categories={categories} record={record} onDone={revalidate} />}
+        shortcut={Keyboard.Shortcut.Common.New}
+        target={
+          <ItemForm
+            listId={listId}
+            categories={categories}
+            name={query}
+            record={record}
+            onDone={() => {
+              setSearch("");
+              revalidate();
+            }}
+          />
+        }
       />
     </>
   );
@@ -453,12 +452,13 @@ function ItemForm(props: {
       Name: item?.Name ?? props.name ?? "",
       Amount: item?.Amount ?? "",
       Unit: item?.Unit ?? "",
-      CategoryId: item ? String(item.CategoryId) : undefined,
+      CategoryId: item ? String(item.CategoryId) : "",
       Description: item?.Description ?? "",
     },
     validation: { Name: FormValidation.Required },
     async onSubmit(v) {
-      const body = { ...v, Name: v.Name.trim(), CategoryId: Number(v.CategoryId) };
+      // An empty category ("Automatic") is left out, so Listonic picks one from the name.
+      const body = { ...v, Name: v.Name.trim(), CategoryId: v.CategoryId ? Number(v.CategoryId) : undefined };
       setSaving(true);
       try {
         if (item) {
@@ -492,6 +492,7 @@ function ItemForm(props: {
       <Form.TextField title="Ilość" placeholder="2" {...itemProps.Amount} />
       <Form.TextField title="Jednostka" placeholder="szt., kg, l…" {...itemProps.Unit} />
       <Form.Dropdown title="Kategoria" {...itemProps.CategoryId}>
+        {!item && <Form.Dropdown.Item value="" title="Automatycznie" icon={Icon.Wand} />}
         {props.categories.map((c) => (
           <Form.Dropdown.Item key={c.Id} value={c.Id} title={c.Name} icon={c.IconUrl} />
         ))}
