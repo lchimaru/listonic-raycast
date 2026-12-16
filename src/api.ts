@@ -110,8 +110,9 @@ export const deleteItem = (listId: string, itemId: string) =>
 
 // Listonic's product catalog (the web app's autocomplete): product name -> category id.
 // Both languages are merged, so a name typed in either one is recognized.
+// A plain object, not a Map: useCachedPromise stores results as JSON.
 export const getCategoryHints = async () => {
-  const hints = new Map<string, number>();
+  const hints: Record<string, number> = {};
   for (const culture of ["en", "pl"]) {
     const { Catalog = [] } = await call<{ Catalog?: { Name: string; CategoryId: number }[] }>(
       "GET",
@@ -120,7 +121,7 @@ export const getCategoryHints = async () => {
       true,
       culture,
     );
-    for (const p of Catalog) hints.set(p.Name.trim().toLowerCase(), p.CategoryId);
+    for (const p of Catalog) hints[p.Name.trim().toLowerCase()] = p.CategoryId;
   }
   return hints;
 };
